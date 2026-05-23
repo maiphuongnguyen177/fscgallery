@@ -254,16 +254,29 @@ export async function getTemplates(status?: string): Promise<Template[]> {
     const layouts = await getLayouts();
     const styles = await getStyles();
     const ratios = await getRatios();
+    
+    // Fetch tags association manually to avoid complex joins
+    const { data: allTemplateTags } = await supabase.from('template_tags').select('*');
+    const { data: allTags } = await supabase.from('tags').select('*');
 
     const hydrated = (data || []).map(item => {
       const lay = layouts.find(l => l.id === item.layout_id);
       const sty = styles.find(s => s.id === item.style_id);
       const rat = ratios.find(r => r.id === item.ratio_id);
+      
+      const tagIds = (allTemplateTags || [])
+        .filter(tt => tt.template_id === item.id)
+        .map(tt => tt.tag_id);
+      const tagsList = (allTags || [])
+        .filter(tag => tagIds.includes(tag.id))
+        .map(tag => tag.name);
+
       return {
         ...item,
         layout_name: lay?.name,
         style_name: sty?.name,
-        ratio_name: rat?.name
+        ratio_name: rat?.name,
+        tags: tagsList
       };
     });
     return hydrated;
@@ -299,9 +312,37 @@ export async function getTemplateById(id: number): Promise<Template | null> {
 export async function saveTemplate(t: Partial<Template>): Promise<Template> {
   initLocalStorage();
   if (isSupabase && supabase) {
-    const { data, error } = await supabase.from('templates').upsert(t).select().single();
+    const { tags, layout_name, style_name, ratio_name, ...dbTemplate } = t;
+    const { data, error } = await supabase.from('templates').upsert(dbTemplate).select().single();
     if (error) throw error;
-    return data;
+    
+    if (tags && data) {
+      const templateId = data.id;
+      // Delete existing relationships
+      await supabase.from('template_tags').delete().eq('template_id', templateId);
+      
+      // Link new tags
+      for (const tagName of tags) {
+        const trimmed = tagName.trim();
+        if (!trimmed) continue;
+        const slug = trimmed.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+        
+        let tagId: number | null = null;
+        const { data: existingTag } = await supabase.from('tags').select('id').eq('slug', slug).maybeSingle();
+        if (existingTag) {
+          tagId = existingTag.id;
+        } else {
+          const { data: newTag } = await supabase.from('tags').insert({ name: trimmed, slug }).select('id').maybeSingle();
+          if (newTag) tagId = newTag.id;
+        }
+        
+        if (tagId) {
+          await supabase.from('template_tags').insert({ template_id: templateId, tag_id: tagId });
+        }
+      }
+    }
+    
+    return { ...data, tags } as Template;
   } else {
     if (typeof window === 'undefined') return t as Template;
     const list: Template[] = JSON.parse(localStorage.getItem('fsc_prompts') || '[]');

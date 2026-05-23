@@ -125,3 +125,14 @@ INSERT INTO tags (name, slug) VALUES
 ('Cơ sở vật chất', 'co-so-vat-chat-tag'),
 ('Thể thao', 'the-thao-tag')
 ON CONFLICT (slug) DO NOTHING;
+
+-- 9. Disable RLS for development mode (allows public access)
+ALTER TABLE layouts DISABLE ROW LEVEL SECURITY;
+ALTER TABLE styles DISABLE ROW LEVEL SECURITY;
+ALTER TABLE ratios DISABLE ROW LEVEL SECURITY;
+ALTER TABLE tags DISABLE ROW LEVEL SECURITY;
+ALTER TABLE templates DISABLE ROW LEVEL SECURITY;
+ALTER TABLE template_tags DISABLE ROW LEVEL SECURITY;
+ALTER TABLE ai_generations DISABLE ROW LEVEL SECURITY;
+ALTER TABLE users DISABLE ROW LEVEL SECURITY;
+
