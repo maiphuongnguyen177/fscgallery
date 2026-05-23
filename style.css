@@ -159,7 +159,6 @@ body{display:flex;}
 .prompt-box{background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:14px;max-height:200px;overflow-y:auto;}
 .prompt-text{font-size:13px;line-height:1.65;white-space:pre-wrap;font-family:'Inter',sans-serif;color:var(--text);}
 .modal-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#f9fafb;border-radius:8px;padding:14px;}
-.detail-item{}
 .detail-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
 .detail-value{font-size:13px;font-weight:600;}
 .modal-guide-box{border:1px solid var(--border);border-radius:10px;padding:14px;}
