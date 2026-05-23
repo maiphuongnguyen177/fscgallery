@@ -98,6 +98,50 @@ function saveDraft() {
 
 function publishPrompt() {
   if (!validateForm()) return;
-  showToast('Prompt published successfully!', 'success');
+
+  const title = document.getElementById('prompt-title').value.trim();
+  const promptText = document.getElementById('prompt-text').value.trim();
+  const toolSelect = document.getElementById('ai-tool');
+  const toolVal = toolSelect.value;
+  const toolText = toolSelect.options[toolSelect.selectedIndex].text;
+  
+  const categoryVal = document.getElementById('category').value;
+  const selectedRatioEl = document.querySelector('input[name="aspect-ratio"]:checked');
+  const ratio = selectedRatioEl ? selectedRatioEl.value : '1:1';
+  
+  const imgUrl = uploadedImageData || 'images/logo.png';
+  
+  const allTags = [...tags];
+  if (categoryVal && !allTags.includes(categoryVal)) {
+    allTags.push(categoryVal);
+  }
+
+  let currentPrompts = [];
+  try {
+    currentPrompts = JSON.parse(localStorage.getItem('fsc_prompts')) || [];
+  } catch (e) {
+    currentPrompts = [];
+  }
+
+  const newId = currentPrompts.length > 0 ? Math.max(...currentPrompts.map(p => p.id)) + 1 : 1;
+
+  const newPrompt = {
+    id: newId,
+    title: title,
+    desc: promptText.substring(0, 100) + (promptText.length > 100 ? '...' : ''),
+    category: categoryVal,
+    tags: allTags,
+    tool: toolText,
+    toolKey: toolVal,
+    ratio: ratio,
+    img: imgUrl,
+    date: new Date().toISOString().split('T')[0],
+    prompt: promptText
+  };
+
+  currentPrompts.push(newPrompt);
+  localStorage.setItem('fsc_prompts', JSON.stringify(currentPrompts));
+
+  showToast('Đăng tải mẫu prompt thành công!', 'success');
   setTimeout(() => { window.location.href = 'admin.html'; }, 1500);
 }

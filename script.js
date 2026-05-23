@@ -1,6 +1,23 @@
 
+// ===== AUTH CHECK =====
+(function() {
+  const isLoginPage = window.location.pathname.includes('login.html');
+  const isAdminPage = window.location.pathname.includes('admin');
+  if (isAdminPage && !isLoginPage) {
+    if (localStorage.getItem('fsc_admin_logged') !== 'true') {
+      window.location.href = 'login.html';
+    }
+  }
+})();
+
+function logoutAdmin(e) {
+  if (e) e.preventDefault();
+  localStorage.removeItem('fsc_admin_logged');
+  window.location.href = 'index.html';
+}
+
 // ===== DATA =====
-const prompts = [
+const defaultPrompts = [
   {
     id: 1,
     title: 'Admissions Open 2025',
@@ -151,6 +168,19 @@ Square 1:1 format.`
   }
 ];
 
+let prompts = [];
+try {
+  const stored = localStorage.getItem('fsc_prompts');
+  if (stored) {
+    prompts = JSON.parse(stored);
+  } else {
+    prompts = [...defaultPrompts];
+    localStorage.setItem('fsc_prompts', JSON.stringify(prompts));
+  }
+} catch(e) {
+  prompts = [...defaultPrompts];
+}
+
 // ===== STATE =====
 let currentModalId = null;
 let activeTagFilters = [];
@@ -213,10 +243,17 @@ function renderCards() {
   }
   if (empty) empty.style.display = 'none';
 
+  const isAdmin = document.body.classList.contains('admin-view');
+
   grid.innerHTML = filtered.map(p => `
     <div class="card" id="card-${p.id}" onclick="openModal(${p.id})">
       <div class="card-img-wrap">
         <img src="${p.img}" alt="${p.title}" loading="lazy" />
+        ${isAdmin ? `
+          <button class="card-delete-badge" title="Xoá Prompt" onclick="event.stopPropagation(); deletePrompt(${p.id})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          </button>
+        ` : ''}
         <div class="card-overlay">
           <button class="btn-preview" onclick="event.stopPropagation();openModal(${p.id})">View Details</button>
         </div>
@@ -240,6 +277,14 @@ function renderCards() {
       </div>
     </div>
   `).join('');
+}
+
+function deletePrompt(id) {
+  if (!confirm('Bạn có chắc chắn muốn xoá mẫu prompt này?')) return;
+  prompts = prompts.filter(p => p.id !== id);
+  localStorage.setItem('fsc_prompts', JSON.stringify(prompts));
+  renderCards();
+  showToast('Đã xoá prompt thành công!', 'success');
 }
 
 function tagLabel(t) {

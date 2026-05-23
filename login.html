@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FSC Gallery – Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body.login-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: #f5f5f5;
+    }
+    .login-container {
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+    }
+    .login-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+    .login-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .login-logo img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+    .login-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a1a;
+      text-align: center;
+    }
+    .login-subtitle {
+      font-size: 13px;
+      color: #6b7280;
+      text-align: center;
+      margin-top: 4px;
+    }
+    .login-error {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fee2e2;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .login-footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #6b7280;
+    }
+    .login-footer a {
+      color: #F26522;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .login-footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="login-page">
+
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="images/logo.png" alt="FPT Schools Logo" />
+        <div>
+          <h1 class="login-title">FSC <span style="color: #F26522;">Gallery</span></h1>
+          <p class="login-subtitle">Đăng nhập cổng quản trị viên</p>
+        </div>
+      </div>
+
+      <div class="login-error" id="login-error">
+        Tên đăng nhập hoặc mật khẩu không đúng!
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-section" style="margin-bottom: 16px;">
+          <label class="form-label" for="username">Username</label>
+          <input type="text" id="username" class="form-input" placeholder="admin" required autocomplete="username" />
+        </div>
+        <div class="form-section" style="margin-bottom: 24px;">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" class="form-input" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; height: 42px;">
+          Đăng Nhập
+        </button>
+      </form>
+    </div>
+    
+    <div class="login-footer">
+      <a href="index.html">← Quay lại trang chủ Gallery</a>
+    </div>
+  </div>
+
+  <script>
+    // If already logged in, redirect directly to admin.html
+    if (localStorage.getItem('fsc_admin_logged') === 'true') {
+      window.location.href = 'admin.html';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('username').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      const errorDiv = document.getElementById('login-error');
+
+      if (user === 'admin' && pass === 'admin') {
+        localStorage.setItem('fsc_admin_logged', 'true');
+        window.location.href = 'admin.html';
+      } else {
+        errorDiv.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

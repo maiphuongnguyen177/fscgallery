@@ -41,6 +41,10 @@
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
         Settings
       </a>
+      <a href="#" class="nav-item" onclick="logoutAdmin(event)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </a>
     </nav>
     <div class="sidebar-footer">
       <div class="org-info">
@@ -230,14 +234,14 @@
                 <div class="form-label">Clear All Prompts</div>
                 <p class="form-hint">Xoá toàn bộ prompt khỏi thư viện. Không thể hoàn tác.</p>
               </div>
-              <button class="btn-danger" onclick="confirmDanger('Bạn có chắc muốn xoá toàn bộ prompt?')">Clear All</button>
+              <button class="btn-danger" onclick="clearAllPrompts()">Clear All</button>
             </div>
             <div class="danger-item">
               <div>
                 <div class="form-label">Reset Gallery</div>
                 <p class="form-hint">Khôi phục gallery về trạng thái ban đầu với dữ liệu mẫu.</p>
               </div>
-              <button class="btn-danger" onclick="confirmDanger('Reset về dữ liệu mẫu?')">Reset</button>
+              <button class="btn-danger" onclick="resetGallery()">Reset</button>
             </div>
           </div>
         </div>
@@ -271,7 +275,19 @@
       list.appendChild(item);
       document.getElementById('new-category').value = '';
     }
-    function confirmDanger(msg) { if(confirm(msg)) showToast('Done.', 'success'); }
+    function clearAllPrompts() {
+      if (confirm('Bạn có chắc muốn xoá toàn bộ prompt khỏi thư viện?')) {
+        localStorage.setItem('fsc_prompts', JSON.stringify([]));
+        showToast('Đã xoá toàn bộ prompt!', 'success');
+      }
+    }
+    function resetGallery() {
+      if (confirm('Bạn có chắc muốn khôi phục gallery về trạng thái ban đầu với dữ liệu mẫu?')) {
+        localStorage.removeItem('fsc_prompts');
+        showToast('Đã khôi phục dữ liệu mẫu!', 'success');
+        setTimeout(() => { window.location.reload(); }, 1500);
+      }
+    }
   </script>
 </body>
 </html>
